@@ -1,5 +1,5 @@
 import NoteCard from "./NoteCard.jsx";
-import { useState, useEffect, useRef, useMemo, useCallback } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -72,12 +72,17 @@ function Notes() {
     }
   }
 
-  const handleDelete = useCallback(
-    (id) => {
+  async function handleDelete(id) {
+    try {
+      const res = await fetch(API_URL + "/notes/" + id, { method: "DELETE" });
+      if (!res.ok) {
+        throw new Error("The server answered " + res.status);
+      }
       setNotes(notes.filter((note) => note.id !== id));
-    },
-    [notes]
-  );
+    } catch (err) {
+      setError(err.message);
+    }
+  }
 
   const visibleNotes = useMemo(() => {
     return notes.filter((note) =>
